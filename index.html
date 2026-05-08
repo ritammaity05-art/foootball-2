@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World #1 Card Studio | Final Patch 🏆</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,800;1,900&family=Teko:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body { 
+            background-color: #e5e7eb;
+            background-image: radial-gradient(circle at center, #e2e8f0 0%, #94a3b8 100%);
+            display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; 
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .studio-container { 
+            display: flex; width: 100%; max-width: 1000px; height: 620px;
+            background: #0f172a; border-radius: 16px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6), 0 0 0 8px rgba(15, 23, 42, 0.1); 
+            overflow: hidden;
+        }
+
+        /* LEFT PANEL */
+        .controls-panel { 
+            width: 330px; background: #1e293b; padding: 25px 20px; 
+            display: flex; flex-direction: column; gap: 12px; 
+            overflow-y: auto; border-right: 1px solid #334155;
+        }
+        .controls-panel h2 { color: #f8fafc; font-weight: 900; font-size: 22px; margin-bottom: 5px; display: flex; align-items: center; gap: 8px;}
+        .controls-panel h2 span { color: #38bdf8; }
+
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .controls-panel label { font-size: 10px; color: #7dd3fc; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;}
+        
+        .controls-panel input, .controls-panel select { 
+            padding: 9px 12px; border: 1px solid #475569; border-radius: 6px; 
+            background: #0f172a; color: #f1f5f9; font-size: 12px; outline: none; transition: 0.2s;
+            font-family: 'Montserrat', sans-serif; font-weight: 600;
+        }
+        .controls-panel input:focus, .controls-panel select:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25); }
+
+        .file-upload-wrapper { display: flex; align-items: center; background: #0f172a; border: 1px solid #475569; border-radius: 6px; overflow: hidden; }
+        .file-upload-wrapper input[type="file"] { display: none; }
+        .file-upload-btn { background: #38bdf8; color: #0f172a; padding: 9px 14px; font-size: 12px; font-weight: 800; cursor: pointer; border: none; outline: none; }
+
+        .slider-group { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+        .slider-group label { font-size: 10px; width: 35px; color: #94a3b8;}
+        .slider-group input[type="range"] { flex: 1; cursor: pointer; accent-color: #38bdf8; height: 3px;}
+
+        .input-grid-2 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+        .input-grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+        .flip-btn { 
+            padding: 14px; background: #38bdf8; color: #0f172a; border: none; border-radius: 6px; 
+            font-weight: 900; cursor: pointer; transition: 0.2s; text-transform: uppercase; margin-top: 5px; font-size: 13px; letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+        }
+
+        /* RIGHT PANEL */
+        .presentation-panel {
+            flex: 1; position: relative; display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #020617 100%);
+            overflow: hidden;
+        }
+
+        /* 3D CARD SCENE */
+        .card-scene { width: 245px; height: 360px; perspective: 1200px; cursor: pointer; z-index: 10; margin-top: -15px; }
+        .player-card-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; }
+        .player-card-inner.is-flipped { transform: rotateY(180deg); }
+        .player-card-front, .player-card-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden; 
+            overflow: hidden; transition: all 0.4s ease; display: block;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        /* Textures & Effects */
+        .texture-layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; pointer-events: none; opacity: 0.12; mix-blend-mode: overlay; }
+        .texture-dots { background-image: radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 4px 4px; }
+        .texture-lines { background-image: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.2) 2px, rgba(255,255,255,0.2) 4px); }
+        .texture-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); }
+
+        .bt-beam { position: absolute; width: 150%; height: 25px; background: rgba(255,255,255,0.4); top: -100%; left: -25%; transform: rotate(-45deg); filter: blur(15px); z-index: 8; pointer-events: none; opacity: 0; }
+        @keyframes sweep { 0% { top: -100%; opacity: 0; } 50% { opacity: 0.8; } 100% { top: 200%; opacity: 0; } }
+        .animate-sweep { animation: sweep 3s infinite linear; }
+
+        .holo-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(125deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.3) 40%, rgba(255,255,255,0) 50%); background-size: 200% 200%; mix-blend-mode: overlay; pointer-events: none; z-index: 10; animation: holoShine 4s infinite linear; }
+        @keyframes holoShine { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        /* Card Internals */
+        .player-image-container { overflow: hidden !important; position: absolute; z-index: 2;}
+        .player-image-container img { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; transition: transform 0.1s ease-out; }
+        #imagePlaceholder { font-size: 35px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);}
+        
+        .card-badge { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3; font-size: 8px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; opacity: 0.7; width: 100%; text-align: center;}
+        .rating-box { position: absolute; font-family: 'Teko', sans-serif; line-height: 0.8; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); z-index: 3;}
+        .position-box { position: absolute; font-weight: 800; background: rgba(0,0,0,0.7); color: #fff; text-align: center; border-radius: 3px; z-index: 3;}
+        .name { position: absolute; z-index: 3; font-weight: 900; text-transform: uppercase; width: 100%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 1px 2px 3px rgba(0,0,0,0.4); letter-spacing: 1.5px;}
+        .stats-front { position: absolute; width: 100%; display: flex; justify-content: center; z-index: 3;}
+        .stat-item { display: flex; flex-direction: column; align-items: center; }
+        .stat-item span:first-child { font-size: 9px; font-weight: 800; opacity: 0.8; margin-bottom: -4px; letter-spacing: 0.5px;}
+        .stat-item span:last-child { font-family: 'Teko', sans-serif; font-size: 22px; font-weight: 700; text-shadow: 1px 2px 2px rgba(0,0,0,0.4); }
+
+        /* BACK DESIGN */
+        .player-card-back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center; padding: 15px; border-radius: 12px !important; clip-path: none !important;}
+        .back-title { font-size: 18px; font-weight: 900; font-family: 'Teko', sans-serif; border-bottom: 2px solid rgba(255,255,255,0.2); margin-bottom: 10px; width: 100%; text-align: center; padding-bottom: 5px; }
+        .detailed-stats { width: 100%; display: flex; flex-direction: column; gap: 5px; z-index: 5;}
+        .detailed-stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 5px; border-left: 3px solid currentColor;}
+
+        /* SHAPE LOGIC (LOCKED POSITIONS) */
+        .layout-classic { clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%); }
+        .layout-classic .rating-box { top: 15px; right: 15px; font-size: 34px; border-right: 2px solid currentColor; padding-right: 6px; }
+        .layout-classic .position-box { top: 52px; right: 15px; font-size: 9px; padding: 2px 6px; }
+        .layout-classic .player-image-container { top: 55px; left: 50%; transform: translateX(-50%); width: 110px; height: 110px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.7); background: rgba(0,0,0,0.2); }
+        .layout-classic .name { top: 180px; left: 50%; transform: translateX(-50%); font-size: 15px; background: rgba(0,0,0,0.85); padding: 4px 12px; border-radius: 4px; color: #fff; width: 75%; border-bottom: 2px solid currentColor;}
+        .layout-classic .stats-front { top: 220px; left: 50%; transform: translateX(-50%); gap: 18px; }
+
+        .layout-epic { border-radius: 130px 130px 12px 12px; }
+        .layout-epic .rating-box { top: 25px; left: 20px; font-size: 38px; }
+        .layout-epic .position-box { top: 65px; left: 22px; font-size: 10px; border-bottom: 2px solid currentColor; border-radius: 0; background: transparent; }
+        .layout-epic .player-image-container { top: 55px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; border-radius: 50%; border: 4px double currentColor; background: rgba(255,255,255,0.05); }
+        .layout-epic .name { top: 185px; left: 50%; transform: translateX(-50%); font-size: 17px; width: 85%;}
+        .layout-epic .stats-front { top: 220px; left: 50%; transform: translateX(-50%); gap: 20px; border-top: 1px solid rgba(255,255,255,0.2); border-bottom: 1px solid rgba(255,255,255,0.2); padding: 5px 0; width: 80%;}
+
+        .layout-bigtime { clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%); }
+        .layout-bigtime .rating-box { top: 10px; left: -5px; font-size: 100px; opacity: 0.12; transform: rotate(-10deg);}
+        .layout-bigtime .position-box { top: 20px; right: 15px; font-size: 10px; background: #fff; color: #000; padding: 2px 8px; transform: skewX(-15deg); border-radius: 0;}
+        .layout-bigtime .player-image-container { top: 45px; left: 50%; transform: translateX(-50%) skewX(-10deg); width: 110px; height: 110px; border: 3px solid #fff; background: rgba(0,0,0,0.2); box-shadow: -5px 5px 0 rgba(0,0,0,0.2);}
+        .layout-bigtime .name { top: 170px; left: 50%; transform: translateX(-50%) skewX(-10deg); font-size: 16px; font-style: italic; background: #000; padding: 4px 15px; border-right: 4px solid currentColor; color: #fff; width: 75%;}
+        .layout-bigtime .stats-front { top: 215px; left: 50%; transform: translateX(-50%) skewX(-10deg); gap: 22px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        <div class="controls-panel">
+            <h2>Card Studio <span>⚡</span></h2>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="categorySelect">
+                    <option value="epic">Epic Royal 🔥</option>
+                    <option value="bigtime">Big Time Glow 🌟</option>
+                    <option value="ucl" selected>UCL Clubs 🏆</option>
+                    <option value="national">National Teams 🌍</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Paint Job</label>
+                <select id="styleSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Upload Photo</label>
+                <div class="file-upload-wrapper">
+                    <button class="file-upload-btn" onclick="document.getElementById('imageInput').click()">Browse</button>
+                    <span class="file-upload-name" id="fileName">No file chosen</span>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Photo Adjustment</label>
+                <div class="slider-group"><label>Zoom</label><input type="range" id="photoZoom" min="0.5" max="3" step="0.05" value="1"></div>
+                <div class="slider-group"><label>X</label><input type="range" id="photoX" min="-100" max="100" value="0"></div>
+                <div class="slider-group"><label>Y</label><input type="range" id="photoY" min="-100" max="100" value="0"></div>
+            </div>
+            <div class="input-grid-2">
+                <div class="form-group"><label>Name</label><input type="text" id="nameInput" value="RITAM"></div>
+                <div class="form-group"><label>OVR</label><input type="number" id="ratingInput" value="99"></div>
+                <div class="form-group"><label>POS</label><input type="text" id="positionInput" value="CF" maxlength="3"></div>
+            </div>
+            <div class="input-grid-6">
+                <input type="number" id="pacInput" value="95"><input type="number" id="shoInput" value="92"><input type="number" id="pasInput" value="88">
+                <input type="number" id="driInput" value="96"><input type="number" id="defInput" value="45"><input type="number" id="phyInput" value="82">
+            </div>
+            <button class="flip-btn" id="flipBtn">Rotate Card 🔄</button>
+        </div>
+
+        <div class="presentation-panel">
+            <div class="glass-backdrop">
+                <div class="card-scene" id="cardScene">
+                    <div class="player-card-inner" id="theCardInner">
+                        <div class="player-card-front" id="cardFront">
+                            <div class="texture-layer" id="cardTexture"></div>
+                            <div class="holo-overlay"></div>
+                            <div class="bt-beam" id="btBeam"></div>
+                            <div class="card-badge" id="cardBadge">UCL EDITION</div>
+                            <div class="rating-box" id="cardRating">99</div>
+                            <div class="position-box" id="cardPosition">CF</div>
+                            <div class="player-image-container">
+                                <img id="cardImageDisplay" src="" style="display: none;">
+                                <span id="imagePlaceholder">👤</span>
+                            </div>
+                            <div class="name" id="cardName">RITAM</div>
+                            <div class="stats-front" id="cardStatsFront">
+                                <div class="stat-item"><span>PAC</span><span id="cardPac">95</span></div>
+                                <div class="stat-item"><span>SHO</span><span id="cardSho">92</span></div>
+                            </div>
+                        </div>
+                        <div class="player-card-back" id="cardBack">
+                            <div class="texture-layer"></div>
+                            <div class="holo-overlay"></div>
+                            <div class="back-title">STATS INFO</div>
+                            <div class="detailed-stats">
+                                <div class="detailed-stat-row"><span>Pace</span><span id="backPac">95</span></div>
+                                <div class="detailed-stat-row"><span>Shooting</span><span id="backSho">92</span></div>
+                                <div class="detailed-stat-row"><span>Passing</span><span id="backPas">88</span></div>
+                                <div class="detailed-stat-row"><span>Dribbling</span><span id="backDri">96</span></div>
+                                <div class="detailed-stat-row"><span>Defending</span><span id="backDef">45</span></div>
+                                <div class="detailed-stat-row"><span>Physical</span><span id="backPhy">82</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawClubs = "Real Madrid|#fff|#cfb53b|solid,Barcelona|#004d98|#edbb00|stripe,Man City|#6cabdd|#1c2c5b|solid,Arsenal|#ef0107|#fff|solid,Man Utd|#da291c|#fbe122|solid,Bayern|#dc052d|#fff|solid,Dortmund|#fde100|#000|solid,Juventus|#000|#d4af37|stripe,Inter|#010ebd|#d4af37|stripe,Milan|#fb090b|#fff|stripe,PSG|#004170|#da291c|split,Liverpool|#c8102e|#f6eb61|solid,Chelsea|#034694|#fff|solid,Tottenham|#fff|#132257|solid,Newcastle|#000|#24b8ea|stripe,Aston Villa|#670e36|#fee505|solid,West Ham|#7a263a|#f3d459|solid,Brighton|#0057b8|#ffcd00|stripe,Leverkusen|#e30613|#fff|solid,RB Leipzig|#fff|#f00|solid,Frankfurt|#e1000f|#fff|solid,Stuttgart|#fff|#e32219|solid,Wolfsburg|#65b32e|#000|solid,Gladbach|#000|#fff|split,Union Berlin|#e2001a|#000|solid,Freiburg|#000|#fff|split,Napoli|#8cd3f4|#004380|solid,Roma|#8e1f2f|#000|solid,Lazio|#87ceeb|#000|solid,Atalanta|#185a9d|#fff|stripe,Fiorentina|#482e92|#e03a3e|solid,Bologna|#182848|#fff|stripe,Torino|#8a1538|#fff|solid,Marseille|#fff|#2faee0|solid,Lyon|#fff|#004170|split,Monaco|#e30613|#d4af37|split,Lille|#e01e22|#fff|solid,Lens|#ed1c24|#ffcd00|stripe,Ajax|#fff|#000|stripe,PSV|#f00|#000|stripe,Feyenoord|#e30613|#fff|split,Porto|#00428c|#d4af37|stripe,Benfica|#e00000|#d4af37|solid,Sporting|#008000|#000|stripe,Galatasaray|#a90432|#000|split,Fenerbahce|#00123e|#ffed00|stripe,Besiktas|#000|#fff|stripe,Celtic|#01804f|#000|stripe,Rangers|#0033a0|#fff|solid,Boca Juniors|#fff|#0032a0|stripe";
+        const rawNations = "Argentina|#74acdf|#d4af37|stripe,Brazil|#fedf00|#002776|solid,France|#002395|#fff|solid,Spain|#aa151b|#f1bf00|solid,Germany|#fff|#dd0000|solid,England|#fff|#cf081f|solid,Portugal|#006600|#ffd700|split,Italy|#0064a8|#d4af37|solid,Netherlands|#f36c21|#fff|solid,Belgium|#000|#fdcd00|split,Croatia|#f00|#00205b|stripe,Uruguay|#00a4e4|#fff|solid,Colombia|#fcd116|#ce1126|solid,Morocco|#c1272d|#ffd700|solid,Japan|#000555|#bc002d|solid,USA|#fff|#0a3161|solid,Mexico|#006847|#fff|solid,Senegal|#00853f|#000|split,South Korea|#e70012|#000|solid,Nigeria|#008751|#000|stripe,Switzerland|#f00|#fff|solid,Denmark|#c60c30|#fff|solid,Sweden|#006aa7|#fecc00|solid,Poland|#fff|#000|split,Chile|#0039a6|#fff|solid,Peru|#d91023|#000|stripe,Egypt|#ce1126|#c09300|split,Algeria|#006233|#d21034|split,Australia|#ffcd00|#008751|solid,Ireland|#169b62|#000|split,Wales|#d30f4a|#00ab55|solid,Scotland|#005eb8|#fff|solid,Turkey|#e30a17|#fff|solid,Greece|#0d5eaf|#fff|stripe,Serbia|#c6363c|#fff|solid,Czechia|#11457e|#fff|solid,Romania|#fcd116|#000|split,Hungary|#cd2a3e|#000|split,Austria|#ed2939|#000|split,Ukraine|#ffd600|#000|split,Norway|#ba0c2f|#00205b|solid,Finland|#fff|#002f6c|solid,Canada|#ff0000|#fff|stripe,Ecuador|#ffdd00|#034ea2|split,Venezuela|#fce300|#fff|split,Paraguay|#d52b1e|#d52b1e|solid,Bolivia|#007a33|#000|split,Saudi Arabia|#006c35|#fff|solid,Qatar|#8a1538|#fff|solid,Ivory Coast|#00853f|#f26522|split";
+
+        function parse(raw, type) {
+            return raw.split(',').map(i => {
+                const p = i.split('|');
+                let bg = p[3]==='stripe' ? `repeating-linear-gradient(45deg, ${p[1]} 0 20px, #fff 20px 40px)` : `linear-gradient(135deg, ${p[1]}, #eee)`;
+                return { name: p[0], bg, colorPrimary: p[2], badge: type, layout: 'layout-classic' };
+            });
+        }
+
+        function buildPremium(count, prefix, type, layout) {
+            const arr = [];
+            const hues = ["#fcd34d","#8b5cf6","#38bdf8","#ef4444","#10b981","#f43f5e","#fbbf24","#6366f1"];
+            const textures = ['texture-noise','texture-dots','texture-lines'];
+            for(let i=0; i<count; i++) {
+                let col = hues[i % hues.length];
+                let bg = type.includes('BIG') ? `conic-gradient(from ${i*18}deg, #000, ${col}, #000)` : `radial-gradient(circle at center, ${col}, #000)`;
+                arr.push({ name: `${prefix} v${i+1}`, bg, colorPrimary: col, badge: type, texture: textures[i%3], shadow: type.includes('BIG') ? `0 0 40px ${col}` : 'none', animate: type.includes('BIG'), layout });
+            }
+            return arr;
+        }
+
+        const db = {
+            epic: buildPremium(20, "Epic", "EPIC ROYAL", "layout-epic"),
+            bigtime: buildPremium(20, "Big Time", "BIG TIME GLOW", "layout-bigtime"),
+            ucl: parse(rawClubs, "UCL CLUB"),
+            national: parse(rawNations, "NATIONAL TEAM")
+        };
+
+        const catS = document.getElementById('categorySelect'), styleS = document.getElementById('styleSelect'),
+              cardF = document.getElementById('cardFront'), cardB = document.getElementById('cardBack'),
+              cBadge = document.getElementById('cardBadge'), cTex = document.getElementById('cardTexture'),
+              btBeam = document.getElementById('btBeam');
+
+        function apply(cat, idx) {
+            const s = db[cat][idx];
+            cardF.className = `player-card-front ${s.layout}`;
+            cardF.style.background = s.bg; cardF.style.borderColor = s.colorPrimary;
+            cardF.style.boxShadow = s.shadow || '0 20px 40px rgba(0,0,0,0.6)';
+            cardB.style.background = s.bg; cardB.style.borderColor = s.colorPrimary;
+            cBadge.innerText = s.badge; cTex.className = `texture-layer ${s.texture || ''}`;
+            btBeam.className = s.animate ? "bt-beam animate-sweep" : "bt-beam";
+            cardF.style.color = s.bg.includes('#fff') ? '#111' : '#fff';
+        }
+
+        catS.onchange = () => {
+            styleS.innerHTML = '';
+            db[catS.value].forEach((s,i) => styleS.add(new Option(s.name, i)));
+            apply(catS.value, 0);
+        };
+        styleS.onchange = () => apply(catS.value, styleS.value);
+        catS.onchange();
+
+        const img = document.getElementById('cardImageDisplay');
+        const zoom = document.getElementById('photoZoom'), x = document.getElementById('photoX'), y = document.getElementById('photoY');
+        function up() { img.style.transform = `translate(${x.value}px, ${y.value}px) scale(${zoom.value})`; }
+        [zoom,x,y].forEach(el => el.oninput = up);
+        
+        document.getElementById('imageInput').onchange = (e) => {
+            const r = new FileReader();
+            r.onload = (ev) => { img.src = ev.target.result; img.style.display = 'block'; document.getElementById('imagePlaceholder').style.display='none'; };
+            r.readAsDataURL(e.target.files[0]);
+            document.getElementById('fileName').innerText = e.target.files[0].name;
+        };
+
+        document.getElementById('flipBtn').onclick = () => document.getElementById('theCardInner').classList.toggle('is-flipped');
+        document.getElementById('nameInput').oninput = (e) => document.getElementById('cardName').innerText = e.target.value.toUpperCase();
+        document.getElementById('ratingInput').oninput = (e) => document.getElementById('cardRating').innerText = e.target.value;
+    </script>
+</body>
+</html>
